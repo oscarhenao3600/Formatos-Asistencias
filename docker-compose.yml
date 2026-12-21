@@ -12,7 +12,9 @@ services:
       - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
       - MONGO_INITDB_DATABASE=${DB_NAME}
     ports:
-      - "${MONGO_EXTERNAL_PORT:-49153}:27017"
+      # Blindado a 127.0.0.1: invisible desde internet público (anti-secuestro de BD),
+      # accesible solo localmente o mediante Túnel SSH en MongoDB Compass
+      - "127.0.0.1:${MONGO_EXTERNAL_PORT:-49153}:27017"
     volumes:
       - asistencia_mongo_data:/data/db
     networks:
@@ -32,7 +34,8 @@ services:
       - STORAGE_DIR=/app/storage
       - TZ=America/Bogota
     ports:
-      - "${SERVER_EXTERNAL_PORT:-4001}:4001"
+      # Solo accesible localmente; desde internet todo pasa por Nginx en el puerto 8085
+      - "127.0.0.1:${SERVER_EXTERNAL_PORT:-4001}:4001"
     volumes:
       - ./storage:/app/storage
     depends_on:
