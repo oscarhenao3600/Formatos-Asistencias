@@ -1,0 +1,60 @@
+# --- ORQUESTACIÓN DOCKER COMPOSE: ASISTENCIA FORMATS ---
+# Diseñado para convivir sin conflictos junto a inventario_SITE (que ocupa 80, 3001 y 49152)
+
+services:
+  # 1. BASE DE DATOS MONGODB AISLADA
+  mongo:
+    image: mongo:7
+    container_name: asistencia_db
+    restart: always
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_ROOT_USER}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_ROOT_PASSWORD}
+      - MONGO_INITDB_DATABASE=${DB_NAME}
+    ports:
+      - "${MONGO_EXTERNAL_PORT:-49153}:27017"
+    volumes:
+      - asistencia_mongo_data:/data/db
+    networks:
+      - asistencia_net
+
+  # 2. BACKEND NODE.JS + LIBREOFFICE HEADLESS (DOCX -> PDF FIRMADO + EXCEL + DRIVE + OTP)
+  server:
+    build: ./server
+    container_name: asistencia_server
+    restart: always
+    environment:
+      - PORT=4001
+      - MONGODB_URI=${MONGODB_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - INIT_ADMIN_USER=${INIT_ADMIN_USER:-admin}
+      - INIT_ADMIN_PASSWORD=${INIT_ADMIN_PASSWORD:-Admin2026*}
+      - STORAGE_DIR=/app/storage
+      - TZ=America/Bogota
+    ports:
+      - "${SERVER_EXTERNAL_PORT:-4001}:4001"
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - mongo
+    networks:
+      - asistencia_net
+
+  # 3. FRONTEND WEB (REACT + NGINX + PROXY /api)
+  client:
+    build: ./client
+    container_name: asistencia_client
+    restart: always
+    ports:
+      - "${CLIENT_EXTERNAL_PORT:-8085}:80"
+    depends_on:
+      - server
+    networks:
+      - asistencia_net
+
+volumes:
+  asistencia_mongo_data:
+
+networks:
+  asistencia_net:
+    driver: bridge
