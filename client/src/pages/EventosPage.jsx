@@ -154,7 +154,7 @@ export default function EventosPage() {
             setFormErr('');
             setCreateOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-lg shadow-blue-600/25 transition cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-inst-teal-600 hover:from-brand-700 hover:to-inst-teal-700 text-white text-sm font-bold shadow-lg shadow-brand-600/25 transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           Nueva Capacitación / Asistencia
@@ -170,7 +170,7 @@ export default function EventosPage() {
             </div>
             <div className="text-3xl font-extrabold text-slate-900 mt-1">{abiertosCount}</div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center">
             <Radio className="w-6 h-6" />
           </div>
         </div>
@@ -182,7 +182,7 @@ export default function EventosPage() {
             </div>
             <div className="text-3xl font-extrabold text-slate-900 mt-1">{cerradosCount}</div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-inst-teal-50 text-inst-teal-600 flex items-center justify-center">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
@@ -194,7 +194,7 @@ export default function EventosPage() {
             </div>
             <div className="text-3xl font-extrabold text-slate-900 mt-1">{totalFirmas}</div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-brand-50/80 text-brand-700 flex items-center justify-center">
             <Users className="w-6 h-6" />
           </div>
         </div>
@@ -209,14 +209,14 @@ export default function EventosPage() {
             placeholder="Buscar por nombre de capacitación, actividad o área que convoca..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
           />
         </form>
 
         <select
           value={formatoFilter}
           onChange={(e) => setFormatoFilter(e.target.value)}
-          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
         >
           <option value="">Todos los formatos</option>
           <option value="CAPACITACION">Capacitaciones (R-DF-PTH-149)</option>
@@ -226,7 +226,7 @@ export default function EventosPage() {
         <select
           value={estadoFilter}
           onChange={(e) => setEstadoFilter(e.target.value)}
-          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
         >
           <option value="">Todos los estados</option>
           <option value="ABIERTO">Abiertos (Recibiendo firmas)</option>
@@ -241,7 +241,7 @@ export default function EventosPage() {
         </div>
       ) : eventos.length === 0 ? (
         <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-12 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3">
+          <div className="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
             <Plus className="w-7 h-7" />
           </div>
           <h3 className="text-base font-bold text-slate-900">
@@ -260,15 +260,15 @@ export default function EventosPage() {
             return (
               <div
                 key={ev._id}
-                className="bg-white rounded-2xl border border-slate-200/90 hover:border-blue-300 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between gap-4 min-w-0"
+                className="bg-white rounded-2xl border border-slate-200/90 hover:border-brand-300 shadow-xs hover:shadow-md transition p-5 flex flex-col justify-between gap-4 min-w-0"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2.5">
                     <span
                       className={`text-[11px] font-bold px-2.5 py-1 rounded-lg ${
                         isCap
-                          ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/70'
-                          : 'bg-cyan-50 text-cyan-800 border border-cyan-200/70'
+                          ? 'bg-brand-50 text-brand-800 border border-brand-200/80'
+                          : 'bg-inst-teal-50 text-inst-teal-800 border border-inst-teal-200/80'
                       }`}
                     >
                       {isCap ? 'Capacitación · R-DF-PTH-149' : 'Uso General · R-DF-SGI-028'}
@@ -277,13 +277,13 @@ export default function EventosPage() {
                     <span
                       className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${
                         isOpen
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          ? 'bg-brand-50 text-brand-700 border border-brand-200'
                           : 'bg-slate-100 text-slate-700 border border-slate-200'
                       }`}
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
-                          isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-slate-500'
+                          isOpen ? 'bg-brand-500 animate-pulse' : 'bg-slate-500'
                         }`}
                       />
                       {isOpen ? 'Abierto (En vivo)' : 'Cerrado / Firmado'}
@@ -292,14 +292,14 @@ export default function EventosPage() {
 
                   <Link
                     to={`/eventos/${ev._id}`}
-                    className="text-lg font-extrabold text-slate-900 hover:text-blue-600 transition line-clamp-2"
+                    className="text-lg font-extrabold text-slate-900 hover:text-brand-700 transition line-clamp-2"
                   >
                     {ev.actividad}
                   </Link>
 
                   <div className="mt-2.5 space-y-1 text-xs text-slate-600">
                     <div className="flex items-center gap-2">
-                      <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <Building2 className="w-3.5 h-3.5 text-brand-600 shrink-0" />
                       <span className="truncate font-medium">
                         {ev.dependencia?.nombre || ev.convoca}
                       </span>
@@ -324,7 +324,7 @@ export default function EventosPage() {
                 {/* Barra inferior de acciones rápidas */}
                 <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 bg-slate-100 px-3 py-1.5 rounded-xl">
-                    <Users className="w-3.5 h-3.5 text-blue-600" />
+                    <Users className="w-3.5 h-3.5 text-brand-600" />
                     {ev.totalAsistentes || 0} firmas
                     {ev.cupoMaximo > 0 ? ` / ${ev.cupoMaximo}` : ''}
                   </div>
@@ -333,7 +333,7 @@ export default function EventosPage() {
                     {isOpen && (
                       <button
                         onClick={() => setQrEvento(ev)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-inst-teal-50 text-inst-teal-700 border border-inst-teal-200/70 hover:bg-inst-teal-100 transition cursor-pointer"
                       >
                         <QrCode className="w-3.5 h-3.5" />
                         Link & QR
@@ -351,7 +351,7 @@ export default function EventosPage() {
 
                     <a
                       href={buildDocumentUrl(ev._id, 'excel')}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-50 text-brand-700 hover:bg-brand-100 transition"
                       title="Descargar listado Excel con firmas y auditoría"
                     >
                       <FileSpreadsheet className="w-3.5 h-3.5" />
@@ -373,7 +373,7 @@ export default function EventosPage() {
 
                     <Link
                       to={`/eventos/${ev._id}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#053826] text-white hover:bg-[#042b1d] transition"
                     >
                       Gestionar
                     </Link>
@@ -431,11 +431,11 @@ export default function EventosPage() {
                     onClick={() => setForm({ ...form, tipoFormato: 'CAPACITACION' })}
                     className={`text-left p-3.5 rounded-2xl border-2 transition cursor-pointer ${
                       form.tipoFormato === 'CAPACITACION'
-                        ? 'border-blue-600 bg-blue-50/60'
+                        ? 'border-brand-600 bg-brand-50/70'
                         : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <div className="text-xs font-mono font-bold text-blue-700">R-DF-PTH-149 · v002</div>
+                    <div className="text-xs font-mono font-bold text-brand-700">R-DF-PTH-149 · v002</div>
                     <div className="text-sm font-extrabold text-slate-900 mt-0.5">
                       Asistencia - Capacitaciones
                     </div>
@@ -449,11 +449,11 @@ export default function EventosPage() {
                     onClick={() => setForm({ ...form, tipoFormato: 'USO_GENERAL' })}
                     className={`text-left p-3.5 rounded-2xl border-2 transition cursor-pointer ${
                       form.tipoFormato === 'USO_GENERAL'
-                        ? 'border-blue-600 bg-blue-50/60'
+                        ? 'border-inst-teal-600 bg-inst-teal-50/70'
                         : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <div className="text-xs font-mono font-bold text-cyan-700">R-DF-SGI-028 · v003</div>
+                    <div className="text-xs font-mono font-bold text-inst-teal-700">R-DF-SGI-028 · v003</div>
                     <div className="text-sm font-extrabold text-slate-900 mt-0.5">
                       Control Asistencia Uso General
                     </div>
@@ -474,7 +474,7 @@ export default function EventosPage() {
                   placeholder="Ej. Inducción SG-SST y Seguridad de la Información 2026"
                   value={form.actividad}
                   onChange={(e) => setForm({ ...form, actividad: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
@@ -494,7 +494,7 @@ export default function EventosPage() {
                         convoca: dep ? dep.nombre : form.convoca,
                       });
                     }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                   >
                     <option value="">Seleccione dependencia...</option>
                     {dependencias.map((d) => (
@@ -514,7 +514,7 @@ export default function EventosPage() {
                     required
                     value={form.convoca}
                     onChange={(e) => setForm({ ...form, convoca: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
               </div>
@@ -527,7 +527,7 @@ export default function EventosPage() {
                     required
                     value={form.fecha}
                     onChange={(e) => setForm({ ...form, fecha: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
@@ -539,7 +539,7 @@ export default function EventosPage() {
                     placeholder="Ej. 09:00 AM"
                     value={form.hora}
                     onChange={(e) => setForm({ ...form, hora: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
@@ -552,7 +552,7 @@ export default function EventosPage() {
                     min="0"
                     value={form.cupoMaximo}
                     onChange={(e) => setForm({ ...form, cupoMaximo: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
               </div>
@@ -568,7 +568,7 @@ export default function EventosPage() {
                     placeholder="Ej. Virtual Meet / Sala CAM Piso 3"
                     value={form.lugar}
                     onChange={(e) => setForm({ ...form, lugar: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
@@ -579,7 +579,7 @@ export default function EventosPage() {
                   <select
                     value={form.requireOtpOverride}
                     onChange={(e) => setForm({ ...form, requireOtpOverride: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                   >
                     <option value="">Usar política global del Admin</option>
                     <option value="true">Exigir código OTP por correo en esta sesión</option>
@@ -598,14 +598,14 @@ export default function EventosPage() {
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 disabled:opacity-60 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-brand-600 to-inst-teal-600 text-white hover:from-brand-700 hover:to-inst-teal-700 shadow-md shadow-brand-600/20 disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? 'Creando...' : 'Crear y Generar QR'}
                 </button>

@@ -1,13 +1,47 @@
 @import "tailwindcss";
 
+@theme {
+  /* Verde Institucional Alcaldía de Armenia (#039042 / #0D9B4F) */
+  --color-brand-50: #eefbf3;
+  --color-brand-100: #d5f6e2;
+  --color-brand-200: #aeecc8;
+  --color-brand-300: #76dba3;
+  --color-brand-400: #3cc379;
+  --color-brand-500: #0d9b4f;
+  --color-brand-600: #039042;
+  --color-brand-700: #047536;
+  --color-brand-800: #065d2d;
+  --color-brand-900: #064c26;
+  --color-brand-950: #032914;
+
+  /* Verde Petróleo / Teal Institucional (#047E73 - anillo exterior y #ConMásOportunidades) */
+  --color-inst-teal-50: #effaf9;
+  --color-inst-teal-100: #d5f3ef;
+  --color-inst-teal-200: #ace6e0;
+  --color-inst-teal-300: #78d2ca;
+  --color-inst-teal-400: #42b7ae;
+  --color-inst-teal-500: #159990;
+  --color-inst-teal-600: #047e73;
+  --color-inst-teal-700: #05655d;
+  --color-inst-teal-800: #07514b;
+  --color-inst-teal-900: #08433f;
+  --color-inst-teal-950: #032624;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f5f8f6;
   }
 
   code, pre, .font-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
+}
+
+/* Gradiente ejecutivo institucional para cabeceras oscuras y panel lateral */
+.inst-dark-gradient {
+  background-image: linear-gradient(145deg, #031f16 0%, #053826 52%, #043b36 100%);
 }
 
 /* Fondo sutil cuadriculado para previsualización de firmas transparentes */
@@ -17,18 +51,18 @@
   background-size: 12px 12px;
 }
 
-/* Scrollbar elegante */
+/* Scrollbar elegante con matiz neutro institucional */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #eef3f0;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #bdd0c4;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #047e73;
 }

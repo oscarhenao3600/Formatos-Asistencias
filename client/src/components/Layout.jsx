@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
-  FileCheck2,
   ClipboardList,
   FolderArchive,
   Users,
@@ -17,14 +16,17 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
 const ROLE_LABELS = {
-  admin: { text: 'Administrador General', badge: 'bg-blue-500/20 text-blue-300 border-blue-400/30' },
+  admin: {
+    text: 'Administrador General',
+    badge: 'bg-inst-teal-400/20 text-inst-teal-200 border-inst-teal-300/35',
+  },
   funcionario: {
     text: 'Funcionario Creador',
-    badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+    badge: 'bg-brand-400/20 text-brand-200 border-brand-300/35',
   },
   lector: {
     text: 'Lector / Auditor PDF',
-    badge: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
+    badge: 'bg-amber-400/20 text-amber-200 border-amber-300/35',
   },
 };
 
@@ -79,7 +81,7 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex overflow-x-hidden">
+    <div className="min-h-screen bg-[#f5f8f6] flex overflow-x-hidden">
       {/* Overlay móvil */}
       {sidebarOpen && (
         <div
@@ -88,37 +90,44 @@ export default function Layout({ children }) {
         />
       )}
 
-      {/* Sidebar Ejecutivo */}
+      {/* Sidebar Ejecutivo Institucional Alcaldía de Armenia */}
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 bg-slate-950 text-slate-200 flex flex-col border-r border-slate-800/80 transition-transform duration-200 ${
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-72 inst-dark-gradient text-slate-100 flex flex-col border-r border-white/10 shadow-xl transition-transform duration-200 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div className="p-6 border-b border-slate-800/80 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
-              <FileCheck2 className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h1 className="text-base font-extrabold tracking-tight text-white leading-none">
-                Asistencia<span className="text-blue-400">Digital</span>
+        <div className="p-5 border-b border-white/10 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <img
+              src="/logo-alcaldia-armenia.png"
+              alt="Alcaldía de Armenia"
+              className="w-12 h-12 rounded-full object-cover ring-2 ring-white/25 shadow-lg shadow-black/30 shrink-0"
+            />
+            <div className="min-w-0">
+              <h1 className="text-sm font-extrabold tracking-tight text-white leading-tight truncate">
+                Alcaldía de <span className="text-brand-300">Armenia</span>
               </h1>
-              <p className="text-[11px] text-slate-400 mt-1 font-medium">SGI & Talento Humano</p>
+              <p className="text-[11px] text-emerald-100/75 mt-0.5 font-semibold truncate">
+                Asistencia Digital · SGI
+              </p>
+              <span className="inline-block text-[10px] font-bold text-inst-teal-200/90 tracking-tight">
+                #ConMásOportunidades
+              </span>
             </div>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-slate-400 hover:text-white p-1"
+            className="lg:hidden text-emerald-100/70 hover:text-white p-1"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tarjeta de Usuario */}
-        <div className="px-4 py-4 border-b border-slate-800/70">
-          <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5">
+        <div className="px-4 py-4 border-b border-white/10">
+          <div className="rounded-2xl bg-white/[0.07] border border-white/12 p-3.5 backdrop-blur-xs">
             <div className="text-sm font-bold text-white truncate">{user.fullName}</div>
-            <div className="text-xs text-slate-400 font-mono truncate">@{user.username}</div>
+            <div className="text-xs text-emerald-100/70 font-mono truncate">@{user.username}</div>
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span
                 className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border ${roleMeta.badge}`}
@@ -128,8 +137,11 @@ export default function Layout({ children }) {
               </span>
             </div>
             {user.dependencia && (
-              <div className="mt-2 text-[11px] text-slate-400 truncate" title={user.dependencia.nombre}>
-                Dep: <span className="text-slate-300">{user.dependencia.nombre}</span>
+              <div
+                className="mt-2 text-[11px] text-emerald-100/70 truncate"
+                title={user.dependencia.nombre}
+              >
+                Dep: <span className="text-white font-medium">{user.dependencia.nombre}</span>
               </div>
             )}
           </div>
@@ -147,8 +159,8 @@ export default function Layout({ children }) {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
-                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-900/40'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                      ? 'bg-gradient-to-r from-brand-600 to-inst-teal-600 text-white shadow-md shadow-black/25 ring-1 ring-white/15'
+                      : 'text-emerald-100/75 hover:text-white hover:bg-white/[0.08]'
                   }`
                 }
               >
@@ -160,13 +172,13 @@ export default function Layout({ children }) {
         </nav>
 
         {/* Footer acciones */}
-        <div className="p-4 border-t border-slate-800/80 space-y-1.5">
+        <div className="p-4 border-t border-white/10 space-y-1.5">
           <button
             onClick={() => {
               setPwdMsg({ type: '', text: '' });
               setPwdModal(true);
             }}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-emerald-100/75 hover:text-white hover:bg-white/[0.08] transition cursor-pointer"
           >
             <KeyRound className="w-4 h-4" />
             Cambiar mi contraseña
@@ -176,7 +188,7 @@ export default function Layout({ children }) {
               logout();
               navigate('/login');
             }}
-            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 transition"
+            className="w-full flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-300 hover:text-rose-200 hover:bg-rose-950/40 transition cursor-pointer"
           >
             <LogOut className="w-4 h-4" />
             Cerrar sesión
@@ -186,22 +198,38 @@ export default function Layout({ children }) {
 
       {/* Contenido Principal */}
       <div className="flex-1 flex flex-col min-w-0">
+        {/* Franja superior institucional sutil en escritorio */}
+        <div className="hidden lg:block h-1 w-full bg-gradient-to-r from-brand-600 via-brand-500 to-inst-teal-600" />
+
         {/* Topbar móvil */}
-        <header className="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+            className="p-2 rounded-xl text-slate-700 hover:bg-slate-100"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2">
-            <FileCheck2 className="w-5 h-5 text-blue-600" />
-            <span className="font-extrabold text-sm text-slate-900">AsistenciaDigital</span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/logo-alcaldia-armenia.png"
+              alt="Alcaldía de Armenia"
+              className="w-8 h-8 rounded-full object-cover ring-1 ring-brand-200"
+            />
+            <div className="leading-tight">
+              <span className="font-extrabold text-sm text-slate-900 block">
+                Alcaldía de <span className="text-brand-600">Armenia</span>
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 block">
+                Asistencia Digital
+              </span>
+            </div>
           </div>
           <div className="w-8" />
         </header>
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">{children}</main>
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+          {children}
+        </main>
       </div>
 
       {/* Modal Cambio de Contraseña */}
@@ -227,7 +255,7 @@ export default function Layout({ children }) {
                   required
                   value={pwdForm.currentPassword}
                   onChange={(e) => setPwdForm({ ...pwdForm, currentPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               <div>
@@ -240,14 +268,14 @@ export default function Layout({ children }) {
                   minLength={6}
                   value={pwdForm.newPassword}
                   onChange={(e) => setPwdForm({ ...pwdForm, newPassword: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
               {pwdMsg.text && (
                 <div
                   className={`p-3 rounded-xl text-xs font-semibold ${
                     pwdMsg.type === 'ok'
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      ? 'bg-brand-50 text-brand-700 border border-brand-200'
                       : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}
                 >
@@ -258,13 +286,13 @@ export default function Layout({ children }) {
                 <button
                   type="button"
                   onClick={() => setPwdModal(false)}
-                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700"
+                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 cursor-pointer"
                 >
                   Guardar
                 </button>

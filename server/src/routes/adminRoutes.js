@@ -9,6 +9,11 @@ const { authenticate, authorizeRoles } = require('../middleware/auth');
 const { ROLES } = require('../config/constants');
 const { sendTestSmtpEmail } = require('../services/emailOtpService');
 const { testGoogleDriveConnection } = require('../services/googleDriveService');
+const {
+  stripAccentsLower,
+  buildUsersTemplateBuffer,
+  parseAndNormalizeUsersExcel,
+} = require('../services/userExcelService');
 
 const router = express.Router();
 
@@ -71,6 +76,214 @@ router.post('/users', async (req, res) => {
   } catch (err) {
     console.error('Error creando usuario:', err);
     return res.status(500).json({ message: 'Error creando usuario.' });
+  }
+});
+
+router.get('/users/bulk-template', async (req, res) => {
+  try {
+    const dependencias = await Dependencia.find().sort({ nombre: 1 });
+    const buffer = await buildUsersTemplateBuffer(dependencias);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="Formato_Cargue_Masivo_Usuarios.xlsx"'
+    );
+    return res.send(Buffer.from(buffer));
+  } catch (err) {
+    console.error('Error generando plantilla Excel de usuarios:', err);
+    return res.status(500).json({ message: 'Error generando el formato Excel de usuarios.' });
+  }
+});
+
+router.post('/users/bulk-excel', async (req, res) => {
+  try {
+    const {
+      fileBase64,
+      dryRun = false,
+      autoCreateDependencias = true,
+      updateExisting = false,
+      capitalizePassword = false,
+    } = req.body || {};
+
+    if (!fileBase64 || typeof fileBase64 !== 'string') {
+      return res.status(400).json({ message: 'Adjunte un archivo Excel (.xlsx) válido.' });
+    }
+
+    const cleanBase64 = fileBase64.includes(',') ? fileBase64.split(',').pop() : fileBase64;
+    const buffer = Buffer.from(cleanBase64, 'base64');
+    if (!buffer || buffer.length < 50) {
+      return res.status(400).json({ message: 'El archivo Excel enviado está vacío o corrupto.' });
+    }
+
+    const [existingUsers, existingDependencias] = await Promise.all([
+      User.find().select('_id username role active'),
+      Dependencia.find().sort({ nombre: 1 }),
+    ]);
+
+    let parsed;
+    try {
+      parsed = await parseAndNormalizeUsersExcel(buffer, {
+        existingUsers,
+        existingDependencias,
+        currentAdminId: req.user ? String(req.user._id) : '',
+        autoCreateDependencias: Boolean(autoCreateDependencias),
+        updateExisting: Boolean(updateExisting),
+        capitalizePassword: Boolean(capitalizePassword),
+      });
+    } catch (parseErr) {
+      console.error('Error leyendo archivo Excel de usuarios:', parseErr);
+      return res.status(400).json({
+        message:
+          'No se pudo leer el archivo Excel. Verifique que sea un archivo .xlsx válido descargado desde el formato oficial.',
+      });
+    }
+
+    if (!parsed.rows || parsed.rows.length === 0) {
+      return res.status(400).json({
+        message:
+          'El archivo Excel no contiene filas con usuarios diligenciados. Ingrese los datos a partir de la fila 5.',
+      });
+    }
+
+    const sanitizeRow = ({ password, ...rest }) => ({
+      ...rest,
+      passwordMask: password ? '•'.repeat(Math.min(password.length, 10)) : '',
+    });
+
+    if (dryRun) {
+      return res.json({
+        dryRun: true,
+        summary: parsed.summary,
+        rows: parsed.rows.map(sanitizeRow),
+      });
+    }
+
+    const validRows = parsed.rows.filter((r) => r.valid);
+    if (validRows.length === 0) {
+      return res.status(400).json({
+        message: 'Ninguna fila cumple las validaciones para importarse. Revise las observaciones.',
+        summary: parsed.summary,
+        rows: parsed.rows.map(sanitizeRow),
+      });
+    }
+
+    // Si hay dependencias nuevas en filas válidas y autoCreateDependencias=true, crearlas primero
+    const depMapByNorm = new Map();
+    existingDependencias.forEach((d) => {
+      depMapByNorm.set(stripAccentsLower(d.nombre), d._id);
+    });
+
+    let createdDependenciasCount = 0;
+    if (autoCreateDependencias) {
+      for (const row of validRows) {
+        if (row.isNewDependencia && row.dependenciaNombre) {
+          const normKey = stripAccentsLower(row.dependenciaNombre);
+          if (!depMapByNorm.has(normKey)) {
+            const newDep = await Dependencia.create({
+              nombre: row.dependenciaNombre,
+              codigo: '',
+              piso: 'Principal',
+              correo: 'subdirecciondafi@armenia.gov.co',
+              activa: true,
+            });
+            depMapByNorm.set(normKey, newDep._id);
+            createdDependenciasCount += 1;
+          }
+        }
+      }
+    }
+
+    let createdCount = 0;
+    let updatedCount = 0;
+    const executionErrors = new Map();
+
+    for (const row of validRows) {
+      try {
+        const resolvedDepId =
+          row.dependenciaId ||
+          (row.isNewDependencia
+            ? depMapByNorm.get(stripAccentsLower(row.dependenciaNombre)) || null
+            : null);
+
+        if (row.action === 'create') {
+          const passwordHash = await bcrypt.hash(String(row.password), 10);
+          await User.create({
+            username: row.username,
+            fullName: row.fullName,
+            email: row.email,
+            passwordHash,
+            role: row.role,
+            dependencia: resolvedDepId,
+            globalReader: row.globalReader,
+            active: row.active,
+          });
+          createdCount += 1;
+        } else if (row.action === 'update' && row.existingUserId) {
+          const updateFields = {
+            fullName: row.fullName,
+            email: row.email,
+            role: row.role,
+            dependencia: resolvedDepId,
+            globalReader: row.globalReader,
+            active: row.active,
+          };
+          if (row.password) {
+            updateFields.passwordHash = await bcrypt.hash(String(row.password), 10);
+          }
+          await User.findByIdAndUpdate(row.existingUserId, { $set: updateFields });
+          updatedCount += 1;
+        }
+      } catch (rowErr) {
+        executionErrors.set(
+          row.rowNumber,
+          rowErr.code === 11000
+            ? `El usuario @${row.username} ya existe.`
+            : 'Error guardando fila en base de datos.'
+        );
+      }
+    }
+
+    const finalRows = parsed.rows.map((r) => {
+      const clean = sanitizeRow(r);
+      if (executionErrors.has(r.rowNumber)) {
+        return {
+          ...clean,
+          valid: false,
+          errors: [...clean.errors, executionErrors.get(r.rowNumber)],
+        };
+      }
+      return clean;
+    });
+
+    const skippedCount = parsed.rows.length - (createdCount + updatedCount);
+
+    const parts = [];
+    if (createdCount > 0) parts.push(`${createdCount} usuario(s) creado(s)`);
+    if (updatedCount > 0) parts.push(`${updatedCount} actualizado(s)`);
+    if (createdDependenciasCount > 0) {
+      parts.push(`${createdDependenciasCount} dependencia(s) nueva(s) creada(s)`);
+    }
+    if (skippedCount > 0) parts.push(`${skippedCount} fila(s) omitida(s) con errores`);
+
+    return res.status(201).json({
+      dryRun: false,
+      createdCount,
+      updatedCount,
+      skippedCount,
+      createdDependenciasCount,
+      summary: parsed.summary,
+      rows: finalRows,
+      message: parts.length
+        ? `Cargue masivo finalizado: ${parts.join(', ')}.`
+        : 'Cargue masivo procesado.',
+    });
+  } catch (err) {
+    console.error('Error en cargue masivo Excel de usuarios:', err);
+    return res.status(500).json({ message: 'Error interno procesando el cargue masivo.' });
   }
 });
 

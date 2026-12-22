@@ -145,9 +145,7 @@ export default function PublicAsistenciaPage() {
     setSubmitErr('');
 
     const dependenciaTexto =
-      form.dependenciaSelect === 'OTRA'
-        ? form.dependenciaOtra.trim()
-        : form.dependenciaSelect;
+      form.dependenciaSelect === 'OTRA' ? form.dependenciaOtra.trim() : form.dependenciaSelect;
 
     if (!dependenciaTexto) {
       setSubmitErr('Por favor indique la dependencia o entidad a la que pertenece.');
@@ -200,12 +198,16 @@ export default function PublicAsistenciaPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#eef4f0] flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl shadow-lg border border-slate-200 p-8 text-center max-w-sm w-full">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mx-auto mb-3 animate-pulse">
-            <FileCheck2 className="w-6 h-6" />
-          </div>
-          <p className="text-sm font-bold text-slate-800">Cargando formato oficial de asistencia...</p>
+          <img
+            src="/logo-alcaldia-armenia.png"
+            alt="Alcaldía de Armenia"
+            className="w-16 h-16 rounded-full object-cover mx-auto mb-3 ring-2 ring-brand-200 animate-pulse"
+          />
+          <p className="text-sm font-bold text-slate-800">
+            Cargando formato oficial de asistencia...
+          </p>
         </div>
       </div>
     );
@@ -213,7 +215,7 @@ export default function PublicAsistenciaPage() {
 
   if (loadError || !evento) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-[#eef4f0] flex items-center justify-center p-4">
         <div className="bg-white rounded-3xl shadow-lg border border-slate-200 p-8 text-center max-w-md w-full">
           <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
           <h2 className="text-lg font-extrabold text-slate-900">Enlace no disponible</h2>
@@ -226,11 +228,18 @@ export default function PublicAsistenciaPage() {
   // Pantalla de Éxito / Comprobante Criptográfico
   if (comprobante) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-950 via-blue-950 to-slate-900 py-10 px-4 flex items-center justify-center">
+      <div className="min-h-screen inst-dark-gradient py-10 px-4 flex items-center justify-center">
         <div className="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
-          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-6 sm:p-8 text-white text-center">
-            <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center mx-auto mb-3">
-              <CheckCircle2 className="w-8 h-8 text-white" />
+          <div className="bg-gradient-to-r from-brand-600 to-inst-teal-600 p-6 sm:p-8 text-white text-center">
+            <div className="flex items-center justify-center gap-3 mb-3">
+              <img
+                src="/logo-alcaldia-armenia.png"
+                alt="Alcaldía de Armenia"
+                className="w-14 h-14 rounded-full object-cover ring-2 ring-white/30 shadow-md"
+              />
+              <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center">
+                <CheckCircle2 className="w-7 h-7 text-white" />
+              </div>
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold">
               ¡Asistencia Firmada con Éxito!
@@ -244,7 +253,9 @@ export default function PublicAsistenciaPage() {
             <div className="bg-slate-50 rounded-2xl border border-slate-200 p-4 space-y-2.5 text-xs">
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 font-semibold">Registro N°:</span>
-                <span className="font-mono font-extrabold text-slate-900">#{comprobante.orden}</span>
+                <span className="font-mono font-extrabold text-slate-900">
+                  #{comprobante.orden}
+                </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span className="text-slate-500 font-semibold">Participante:</span>
@@ -270,12 +281,12 @@ export default function PublicAsistenciaPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-900 mb-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <div className="rounded-2xl bg-brand-50/80 border border-brand-200 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-brand-900 mb-1">
+                <ShieldCheck className="w-4 h-4 text-brand-600" />
                 Sello de Integridad Criptográfica SHA-256
               </div>
-              <div className="font-mono text-[11px] text-emerald-800 break-all">
+              <div className="font-mono text-[11px] text-brand-800 break-all">
                 {comprobante.evidenceHashSha256}
               </div>
             </div>
@@ -295,43 +306,60 @@ export default function PublicAsistenciaPage() {
   const isCap = evento.tipoFormato === 'CAPACITACION';
 
   return (
-    <div className="min-h-screen bg-slate-100 py-6 sm:py-10 px-3 sm:px-6">
+    <div className="min-h-screen bg-[#eef4f0] py-6 sm:py-10 px-3 sm:px-6">
       <div className="max-w-2xl mx-auto space-y-5">
         {/* Encabezado Institucional del Evento */}
-        <div className="bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-200 border border-blue-400/30">
+        <div className="inst-dark-gradient text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-64 h-64 rounded-full bg-brand-500/20 blur-3xl pointer-events-none" />
+
+          <div className="relative z-10 flex items-center justify-between gap-3 pb-4 mb-4 border-b border-white/12">
+            <div className="flex items-center gap-3">
+              <img
+                src="/logo-alcaldia-armenia.png"
+                alt="Alcaldía de Armenia"
+                className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover ring-2 ring-white/25 shadow-lg shrink-0"
+              />
+              <div>
+                <div className="text-sm sm:text-base font-extrabold leading-tight">
+                  Alcaldía de <span className="text-brand-300">Armenia</span>
+                </div>
+                <div className="text-[11px] text-emerald-100/80 font-semibold">
+                  #ConMásOportunidades · {evento.formatMeta?.proceso}
+                </div>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white/12 text-brand-200 border border-white/15 shrink-0">
               <FileCheck2 className="w-3.5 h-3.5" />
               {evento.formatMeta?.codigo} · v{evento.formatMeta?.version}
             </span>
-            <span className="text-[11px] font-semibold text-blue-200/80">
-              {evento.formatMeta?.proceso}
-            </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">{evento.actividad}</h1>
+          <h1 className="relative z-10 text-xl sm:text-2xl font-extrabold leading-snug">
+            {evento.actividad}
+          </h1>
 
-          <div className="mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
+          <div className="relative z-10 mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-emerald-50/90">
             <div className="flex items-center gap-2 sm:col-span-2">
-              <Building2 className="w-4 h-4 text-blue-400 shrink-0" />
+              <Building2 className="w-4 h-4 text-brand-300 shrink-0" />
               <span>
                 <strong>Convoca:</strong> {evento.convoca}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-blue-400 shrink-0" />
+              <Calendar className="w-4 h-4 text-brand-300 shrink-0" />
               <span>
                 <strong>Fecha:</strong> {evento.fecha}
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <Clock className="w-4 h-4 text-blue-400 shrink-0" />
+              <Clock className="w-4 h-4 text-brand-300 shrink-0" />
               <span>
                 <strong>Hora:</strong> {evento.hora}
               </span>
             </div>
             <div className="flex items-center gap-2 sm:col-span-2">
-              <MapPin className="w-4 h-4 text-blue-400 shrink-0" />
+              <MapPin className="w-4 h-4 text-brand-300 shrink-0" />
               <span>
                 <strong>Lugar:</strong> {evento.lugar}
               </span>
@@ -357,7 +385,7 @@ export default function PublicAsistenciaPage() {
           >
             {/* Sección 1: Datos Personales */}
             <div className="space-y-4">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-brand-700 border-b border-slate-100 pb-2">
                 1. Datos del Participante
               </h2>
 
@@ -372,7 +400,7 @@ export default function PublicAsistenciaPage() {
                     placeholder="Tal como aparece en su documento de identidad"
                     value={form.nombresApellidos}
                     onChange={(e) => setForm({ ...form, nombresApellidos: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
@@ -387,7 +415,7 @@ export default function PublicAsistenciaPage() {
                     placeholder="Sin puntos ni espacios"
                     value={form.identificacion}
                     onChange={(e) => setForm({ ...form, identificacion: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
@@ -401,7 +429,7 @@ export default function PublicAsistenciaPage() {
                     placeholder="Ej. 3001234567"
                     value={form.telefono}
                     onChange={(e) => setForm({ ...form, telefono: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
               </div>
@@ -414,7 +442,7 @@ export default function PublicAsistenciaPage() {
                 <select
                   value={form.dependenciaSelect}
                   onChange={(e) => setForm({ ...form, dependenciaSelect: e.target.value })}
-                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                  className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                 >
                   {(catalogos?.dependencias || []).map((d) => (
                     <option key={d._id} value={d.nombre}>
@@ -431,7 +459,7 @@ export default function PublicAsistenciaPage() {
                     placeholder="Escriba el nombre de su dependencia, empresa o entidad"
                     value={form.dependenciaOtra}
                     onChange={(e) => setForm({ ...form, dependenciaOtra: e.target.value })}
-                    className="mt-2.5 w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="mt-2.5 w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 )}
               </div>
@@ -446,7 +474,7 @@ export default function PublicAsistenciaPage() {
                     required
                     value={form.poblacion}
                     onChange={(e) => setForm({ ...form, poblacion: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                   >
                     {(catalogos?.poblaciones || []).map((p) => (
                       <option key={p.codigo} value={p.codigo}>
@@ -464,7 +492,7 @@ export default function PublicAsistenciaPage() {
                     required
                     value={form.rangoEdad}
                     onChange={(e) => setForm({ ...form, rangoEdad: e.target.value })}
-                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                   >
                     {(catalogos?.rangosEdad || []).map((r) => (
                       <option key={r.codigo} value={r.codigo}>
@@ -503,7 +531,7 @@ export default function PublicAsistenciaPage() {
                           }}
                           className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                             selected
-                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              ? 'border-brand-600 bg-brand-50 text-brand-800'
                               : 'border-slate-200 text-slate-600 hover:border-slate-300'
                           }`}
                         >
@@ -522,7 +550,7 @@ export default function PublicAsistenciaPage() {
                     <select
                       value={form.nivelJerarquico}
                       onChange={(e) => setForm({ ...form, nivelJerarquico: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
                     >
                       {(catalogos?.nivelesJerarquicos || [])
                         .filter((n) =>
@@ -541,7 +569,7 @@ export default function PublicAsistenciaPage() {
 
             {/* Sección 2: Correo Electrónico + Verificación OTP */}
             <div className="space-y-3 pt-2">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-brand-700 border-b border-slate-100 pb-2">
                 2. Correo Electrónico {config?.requireOtp ? 'y Verificación OTP' : ''}
               </h2>
 
@@ -558,7 +586,7 @@ export default function PublicAsistenciaPage() {
                       placeholder="nombre@correo.com"
                       value={form.correo}
                       onChange={(e) => handleEmailChange(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
                     />
                   </div>
 
@@ -567,7 +595,7 @@ export default function PublicAsistenciaPage() {
                       type="button"
                       onClick={handleSendOtp}
                       disabled={otpLoading}
-                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shrink-0 cursor-pointer disabled:opacity-60"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-inst-teal-600 hover:bg-inst-teal-700 text-white text-xs font-extrabold transition shrink-0 cursor-pointer disabled:opacity-60"
                     >
                       <Send className="w-3.5 h-3.5" />
                       {otpLoading
@@ -581,8 +609,8 @@ export default function PublicAsistenciaPage() {
               </div>
 
               {config?.requireOtp && otpStep === 'sent' && (
-                <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
-                  <label className="block text-xs font-extrabold text-indigo-950">
+                <div className="p-4 rounded-2xl bg-inst-teal-50/80 border border-inst-teal-200 space-y-3">
+                  <label className="block text-xs font-extrabold text-inst-teal-950">
                     Ingrese el código de 6 dígitos enviado a su correo:
                   </label>
                   <div className="flex gap-2">
@@ -593,13 +621,13 @@ export default function PublicAsistenciaPage() {
                       placeholder="000000"
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                      className="w-36 px-3.5 py-2.5 rounded-xl border border-indigo-300 bg-white text-center font-mono text-base font-extrabold tracking-widest"
+                      className="w-36 px-3.5 py-2.5 rounded-xl border border-inst-teal-300 bg-white text-center font-mono text-base font-extrabold tracking-widest focus:outline-none focus:ring-2 focus:ring-inst-teal-600"
                     />
                     <button
                       type="button"
                       onClick={handleVerifyOtp}
                       disabled={otpLoading}
-                      className="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-brand-700 text-white text-xs font-extrabold hover:bg-brand-800 cursor-pointer"
                     >
                       Confirmar Código
                     </button>
@@ -608,8 +636,8 @@ export default function PublicAsistenciaPage() {
               )}
 
               {config?.requireOtp && otpStep === 'verified' && (
-                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-brand-50 border border-brand-200 text-xs font-extrabold text-brand-800">
+                  <CheckCircle2 className="w-4 h-4 text-brand-600" />
                   Identidad de correo verificada ({verifiedEmail})
                 </div>
               )}
@@ -618,7 +646,7 @@ export default function PublicAsistenciaPage() {
                 <div
                   className={`p-3 rounded-xl text-xs font-semibold ${
                     otpMsg.type === 'ok'
-                      ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                      ? 'bg-inst-teal-50 text-inst-teal-800 border border-inst-teal-200'
                       : 'bg-rose-50 text-rose-700 border border-rose-200'
                   }`}
                 >
@@ -629,7 +657,7 @@ export default function PublicAsistenciaPage() {
 
             {/* Sección 3: Firma Manuscrita y Consentimiento Jurídico */}
             <div className="space-y-4 pt-2">
-              <h2 className="text-sm font-extrabold uppercase tracking-wider text-blue-700 border-b border-slate-100 pb-2">
+              <h2 className="text-sm font-extrabold uppercase tracking-wider text-brand-700 border-b border-slate-100 pb-2">
                 3. Firma Electrónica y Autorización Legal
               </h2>
 
@@ -647,7 +675,7 @@ export default function PublicAsistenciaPage() {
                     onClick={() => setForm({ ...form, autorizoDatos: true })}
                     className={`px-4 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                       form.autorizoDatos
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-800'
+                        ? 'border-brand-600 bg-brand-50 text-brand-800'
                         : 'border-slate-200 bg-white text-slate-500'
                     }`}
                   >
@@ -668,16 +696,16 @@ export default function PublicAsistenciaPage() {
               </div>
 
               {/* Casilla obligatoria de consentimiento de firma electrónica */}
-              <label className="flex items-start gap-3 p-4 rounded-2xl bg-blue-50/60 border border-blue-200 cursor-pointer">
+              <label className="flex items-start gap-3 p-4 rounded-2xl bg-brand-50/60 border border-brand-200 cursor-pointer">
                 <input
                   type="checkbox"
                   required
                   checked={form.consentimientoFirma}
                   onChange={(e) => setForm({ ...form, consentimientoFirma: e.target.checked })}
-                  className="mt-1 w-4 h-4 rounded text-blue-600 shrink-0"
+                  className="mt-1 w-4 h-4 rounded accent-brand-600 text-brand-600 shrink-0"
                 />
                 <span className="text-xs text-slate-800 leading-relaxed">
-                  <strong className="text-blue-950 block mb-0.5">
+                  <strong className="text-brand-950 block mb-0.5">
                     Consentimiento Obligatorio de Firma Electrónica:
                   </strong>
                   {config?.textoConsentimientoLegal}
@@ -694,7 +722,7 @@ export default function PublicAsistenciaPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-blue-600/25 transition cursor-pointer disabled:opacity-60"
+              className="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-brand-600 to-inst-teal-600 hover:from-brand-700 hover:to-inst-teal-700 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-brand-600/25 transition cursor-pointer disabled:opacity-60"
             >
               {submitting
                 ? 'Estampando firma electrónica y registrando...'

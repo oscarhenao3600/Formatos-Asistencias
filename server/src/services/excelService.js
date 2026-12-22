@@ -38,16 +38,16 @@ async function buildExcelBuffer(evento, asistentes) {
   // Encabezado institucional
   sheet.mergeCells(1, 1, 1, totalCols - 3);
   const titleCell = sheet.getCell(1, 1);
-  titleCell.value = `${meta.titulo.toUpperCase()} - Departamento Administrativo de Fortalecimiento Institucional`;
+  titleCell.value = `${meta.titulo.toUpperCase()} - Alcaldía de Armenia`;
   titleCell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
-  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF053826' } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
 
   sheet.mergeCells(1, totalCols - 2, 1, totalCols);
   const codeCell = sheet.getCell(1, totalCols - 2);
   codeCell.value = `Código: ${meta.codigo} | Versión: ${meta.version} | Vigencia: ${meta.fechaVigencia}`;
   codeCell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-  codeCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E3A8A' } };
+  codeCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF047E73' } };
   codeCell.alignment = { vertical: 'middle', horizontal: 'center' };
   sheet.getRow(1).height = 28;
 
@@ -121,7 +121,7 @@ async function buildExcelBuffer(evento, asistentes) {
   headerRow.height = 26;
   headerRow.eachCell((cell) => {
     cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
-    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E293B' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF039042' } };
     cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
     cell.border = {
       top: { style: 'thin', color: { argb: 'FF334155' } },
@@ -228,7 +228,7 @@ async function buildExcelBuffer(evento, asistentes) {
   aHeader.height = 25;
   aHeader.eachCell((c) => {
     c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF053826' } };
     c.alignment = { vertical: 'middle', horizontal: 'center' };
   });
 

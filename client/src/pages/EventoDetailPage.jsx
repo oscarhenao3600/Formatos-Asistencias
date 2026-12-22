@@ -108,7 +108,7 @@ export default function EventoDetailPage() {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center">
         <p className="text-slate-700 font-bold">No se encontró el evento o no tiene acceso.</p>
-        <Link to="/eventos" className="text-blue-600 text-sm font-semibold mt-2 inline-block">
+        <Link to="/eventos" className="text-brand-600 text-sm font-semibold mt-2 inline-block">
           Volver al listado
         </Link>
       </div>
@@ -125,7 +125,7 @@ export default function EventoDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/eventos"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-slate-900"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-brand-700"
         >
           <ArrowLeft className="w-4 h-4" />
           Volver a Capacitaciones y Asistencias
@@ -137,7 +137,7 @@ export default function EventoDetailPage() {
               type="checkbox"
               checked={autoRefresh}
               onChange={(e) => setAutoRefresh(e.target.checked)}
-              className="rounded text-blue-600"
+              className="rounded accent-brand-600 text-brand-600"
             />
             Actualización en tiempo real (cada 7s)
           </label>
@@ -148,25 +148,25 @@ export default function EventoDetailPage() {
       <div className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 min-w-0">
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
+            <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-inst-teal-50 text-inst-teal-800 border border-inst-teal-200">
               {formatMeta?.codigo} · v{formatMeta?.version}
             </span>
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full ${
                 isOpen
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  ? 'bg-brand-50 text-brand-700 border border-brand-200'
                   : 'bg-slate-100 text-slate-800 border border-slate-300'
               }`}
             >
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isOpen ? 'bg-emerald-500 animate-pulse' : 'bg-slate-600'
+                  isOpen ? 'bg-brand-500 animate-pulse' : 'bg-slate-600'
                 }`}
               />
               {isOpen ? 'Recibiendo Firmas en Vivo' : 'Cerrado y Firmado Oficialmente'}
             </span>
             {effectiveOtpRequired && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-inst-teal-50 text-inst-teal-700 border border-inst-teal-200">
                 <MailCheck className="w-3.5 h-3.5" />
                 Verificación OTP por Correo Activa
               </span>
@@ -179,7 +179,7 @@ export default function EventoDetailPage() {
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-slate-600">
             <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
-              <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+              <Building2 className="w-4 h-4 text-brand-600 shrink-0" />
               <span className="break-words">{evento.dependencia?.nombre || evento.convoca}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -198,7 +198,7 @@ export default function EventoDetailPage() {
 
           {evento.pdfHashSha256 && (
             <div className="inline-flex max-w-full items-start sm:items-center gap-2 text-[11px] font-mono bg-slate-50 border border-slate-200 text-slate-600 px-3 py-1.5 rounded-xl">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
+              <ShieldCheck className="w-4 h-4 text-brand-600 shrink-0 mt-0.5 sm:mt-0" />
               <span className="break-all">
                 Integridad PDF SHA-256: <strong>{evento.pdfHashSha256}</strong>
               </span>
@@ -211,7 +211,7 @@ export default function EventoDetailPage() {
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => setShowQr(true)}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 transition cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-brand-600 to-inst-teal-600 text-white hover:from-brand-700 hover:to-inst-teal-700 shadow-md shadow-brand-600/20 transition cursor-pointer"
             >
               <QrCode className="w-4 h-4 shrink-0" />
               <span>Link & Código QR</span>
@@ -227,7 +227,7 @@ export default function EventoDetailPage() {
 
             <a
               href={buildDocumentUrl(evento._id, 'excel')}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition"
             >
               <FileSpreadsheet className="w-4 h-4 shrink-0" />
               <span>Excel (.xlsx)</span>
@@ -259,7 +259,7 @@ export default function EventoDetailPage() {
               <button
                 onClick={handleCloseEvento}
                 disabled={closing}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer disabled:opacity-60"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-[#053826] text-white hover:bg-[#042b1d] transition cursor-pointer disabled:opacity-60"
               >
                 <Lock className="w-4 h-4 shrink-0" />
                 <span>{closing ? 'Generando PDF Oficial...' : 'Cerrar y Publicar PDF Firmado'}</span>
@@ -394,7 +394,7 @@ export default function EventoDetailPage() {
                           SHA256: {a.evidenceHashSha256?.slice(0, 10)}…
                         </span>
                         {a.otpVerificado && (
-                          <span className="text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] font-bold bg-inst-teal-50 text-inst-teal-700 border border-inst-teal-200 px-1.5 py-0.5 rounded">
                             OTP
                           </span>
                         )}

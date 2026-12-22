@@ -143,13 +143,13 @@ export default function SignaturePad({ onChange }) {
     >
       <div
         className={`bg-white rounded-2xl border-2 ${
-          hasSignature ? 'border-blue-500' : 'border-slate-300 border-dashed'
+          hasSignature ? 'border-brand-600' : 'border-slate-300 border-dashed'
         } overflow-hidden shadow-xs ${expanded ? 'max-w-3xl w-full mx-auto' : ''}`}
       >
         {/* Barra de controles del pad */}
         <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-            <PenTool className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+            <PenTool className="w-3.5 h-3.5 text-brand-600 shrink-0" />
             <span>Dibuje su firma aquí</span>
           </div>
 
@@ -175,7 +175,7 @@ export default function SignaturePad({ onChange }) {
             <button
               type="button"
               onClick={() => setExpanded(!expanded)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 transition cursor-pointer"
             >
               {expanded ? (
                 <>

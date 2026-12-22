@@ -50,7 +50,7 @@ export default function PdfPreviewModal({ evento, onClose }) {
             </a>
             <a
               href={downloadUrl}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 transition shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 transition shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               Descargar PDF

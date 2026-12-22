@@ -117,7 +117,7 @@ export default function DependenciasPage() {
 
         <button
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-md shadow-blue-600/20 transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold shadow-md shadow-brand-600/20 transition cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           Nueva Dependencia
@@ -144,7 +144,7 @@ export default function DependenciasPage() {
                 {dependencias.map((d) => (
                   <tr key={d._id} className="hover:bg-slate-50/70 transition">
                     <td className="py-3.5 px-5 font-bold text-slate-900 flex items-center gap-2.5">
-                      <Building2 className="w-4 h-4 text-blue-600 shrink-0" />
+                      <Building2 className="w-4 h-4 text-brand-600 shrink-0" />
                       {d.nombre}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-slate-600">{d.codigo || '—'}</td>
@@ -258,7 +258,7 @@ export default function DependenciasPage() {
                   type="checkbox"
                   checked={form.activa}
                   onChange={(e) => setForm({ ...form, activa: e.target.checked })}
-                  className="rounded text-blue-600"
+                  className="rounded accent-brand-600 text-brand-600"
                 />
                 Dependencia activa en formularios
               </label>
@@ -293,7 +293,7 @@ export default function DependenciasPage() {
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                    className="px-5 py-2 rounded-xl text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 cursor-pointer"
                   >
                     Guardar
                   </button>

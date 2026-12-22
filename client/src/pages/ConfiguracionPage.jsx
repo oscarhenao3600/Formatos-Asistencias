@@ -130,7 +130,7 @@ export default function ConfiguracionPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-lg shadow-blue-600/20 transition cursor-pointer shrink-0"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-brand-600 to-inst-teal-600 hover:from-brand-700 hover:to-inst-teal-700 text-white text-sm font-bold shadow-lg shadow-brand-600/20 transition cursor-pointer shrink-0"
         >
           <Save className="w-4 h-4" />
           {saving ? 'Guardando...' : 'Guardar Configuración'}
@@ -152,7 +152,7 @@ export default function ConfiguracionPage() {
       {/* 1. URL Pública y Entidad */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
         <div className="flex items-center gap-2.5">
-          <Globe className="w-5 h-5 text-blue-600" />
+          <Globe className="w-5 h-5 text-brand-600" />
           <h2 className="text-base font-extrabold text-slate-900">
             Dominio / IP Pública para Enlaces y Códigos QR
           </h2>
@@ -189,7 +189,7 @@ export default function ConfiguracionPage() {
       <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2.5">
-            <Mail className="w-5 h-5 text-indigo-600" />
+            <Mail className="w-5 h-5 text-inst-teal-600" />
             <div>
               <h2 className="text-base font-extrabold text-slate-900">
                 Verificación de Firma por Correo Electrónico (Código OTP 6 Dígitos)
@@ -200,12 +200,12 @@ export default function ConfiguracionPage() {
             </div>
           </div>
 
-          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-extrabold text-indigo-800 cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-inst-teal-50 border border-inst-teal-200 text-xs font-extrabold text-inst-teal-800 cursor-pointer">
             <input
               type="checkbox"
               checked={form.requireEmailOtp}
               onChange={(e) => setForm({ ...form, requireEmailOtp: e.target.checked })}
-              className="rounded text-indigo-600"
+              className="rounded accent-inst-teal-600 text-inst-teal-600"
             />
             Exigir código OTP globalmente
           </label>
@@ -273,7 +273,7 @@ export default function ConfiguracionPage() {
               type="checkbox"
               checked={form.smtpSecure}
               onChange={(e) => setForm({ ...form, smtpSecure: e.target.checked })}
-              className="rounded text-blue-600"
+              className="rounded accent-brand-600 text-brand-600"
             />
             Usar SSL directo (puerto 465)
           </label>
@@ -290,7 +290,7 @@ export default function ConfiguracionPage() {
               type="button"
               onClick={handleTestSmtp}
               disabled={testingSmtp}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#053826] text-white hover:bg-[#042b1d] cursor-pointer shrink-0"
             >
               <Send className="w-3.5 h-3.5" />
               {testingSmtp ? 'Probando...' : 'Probar SMTP'}
@@ -378,7 +378,7 @@ export default function ConfiguracionPage() {
       {/* 4. Consentimiento Jurídico */}
       <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-blue-600" />
+          <ShieldCheck className="w-5 h-5 text-brand-600" />
           <h2 className="text-base font-extrabold text-slate-900">
             Declaración de Consentimiento de Firma Electrónica y Tratamiento de Datos
           </h2>

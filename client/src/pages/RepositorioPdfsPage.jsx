@@ -80,13 +80,13 @@ export default function RepositorioPdfsPage() {
             onClick={() => setSelectedDep('')}
             className={`text-left p-4 rounded-2xl border transition cursor-pointer ${
               selectedDep === ''
-                ? 'bg-slate-900 text-white border-slate-900 shadow-md'
-                : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'
+                ? 'inst-dark-gradient text-white border-[#053826] shadow-md'
+                : 'bg-white text-slate-800 border-slate-200 hover:border-brand-300'
             }`}
           >
             <div className="flex items-center justify-between">
               <FolderOpen
-                className={`w-6 h-6 ${selectedDep === '' ? 'text-blue-400' : 'text-blue-600'}`}
+                className={`w-6 h-6 ${selectedDep === '' ? 'text-brand-300' : 'text-brand-600'}`}
               />
               <span
                 className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
@@ -99,7 +99,7 @@ export default function RepositorioPdfsPage() {
             <div className="font-extrabold text-sm mt-3">Todas las Dependencias</div>
             <div
               className={`text-xs mt-0.5 ${
-                selectedDep === '' ? 'text-slate-300' : 'text-slate-500'
+                selectedDep === '' ? 'text-emerald-100/75' : 'text-slate-500'
               }`}
             >
               Vista consolidada institucional
@@ -114,15 +114,15 @@ export default function RepositorioPdfsPage() {
                 onClick={() => setSelectedDep(active ? '' : g.id)}
                 className={`text-left p-4 rounded-2xl border transition cursor-pointer ${
                   active
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
-                    : 'bg-white text-slate-800 border-slate-200 hover:border-blue-300'
+                    ? 'bg-gradient-to-br from-brand-600 to-inst-teal-600 text-white border-brand-600 shadow-md shadow-brand-600/20'
+                    : 'bg-white text-slate-800 border-slate-200 hover:border-brand-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   {active ? (
                     <FolderOpen className="w-6 h-6 text-white" />
                   ) : (
-                    <Folder className="w-6 h-6 text-amber-500" />
+                    <Folder className="w-6 h-6 text-inst-teal-600" />
                   )}
                   <span
                     className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full ${
@@ -135,7 +135,7 @@ export default function RepositorioPdfsPage() {
                 <div className="font-extrabold text-sm mt-3 line-clamp-2" title={g.nombre}>
                   {g.nombre}
                 </div>
-                <div className={`text-xs mt-1 ${active ? 'text-blue-100' : 'text-slate-500'}`}>
+                <div className={`text-xs mt-1 ${active ? 'text-emerald-50' : 'text-slate-500'}`}>
                   {g.totalFirmas} firmas verificadas
                 </div>
               </button>
@@ -153,13 +153,13 @@ export default function RepositorioPdfsPage() {
             placeholder="Buscar documento firmado por actividad, capacitación o lugar..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600"
           />
         </form>
         <select
           value={tipoFormato}
           onChange={(e) => setTipoFormato(e.target.value)}
-          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white"
+          className="px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
         >
           <option value="">Todos los tipos de formato</option>
           <option value="CAPACITACION">Capacitaciones (R-DF-PTH-149)</option>
@@ -227,7 +227,7 @@ export default function RepositorioPdfsPage() {
                       </span>
                     </td>
                     <td className="py-4 px-4">
-                      <span className="inline-flex items-center gap-1 font-bold text-slate-800 bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">
+                      <span className="inline-flex items-center gap-1 font-bold bg-brand-50 text-brand-800 border border-brand-200/70 px-2.5 py-1 rounded-lg">
                         <Users className="w-3.5 h-3.5" />
                         {ev.totalAsistentes || 0}
                       </span>
@@ -236,7 +236,7 @@ export default function RepositorioPdfsPage() {
                       <div className="inline-flex items-center gap-2">
                         <button
                           onClick={() => setPreviewEvento(ev)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl font-bold bg-[#053826] text-white hover:bg-[#042b1d] transition cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           Visualizar
