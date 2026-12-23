@@ -4,6 +4,7 @@ const {
   FORMAT_METADATA,
   POBLACIONES,
   RANGOS_EDAD,
+  NIVELES_JERARQUICOS,
 } = require('../config/constants');
 const { stripDataUrlPrefix } = require('./docxPdfService');
 
@@ -14,6 +15,12 @@ function getPoblacionLabel(code) {
 
 function getEdadLabel(code) {
   const found = RANGOS_EDAD.find((r) => r.codigo === code);
+  return found ? found.label : String(code);
+}
+
+function getNivelLabel(code) {
+  if (!code || code === 'NO_APLICA') return 'No aplica';
+  const found = NIVELES_JERARQUICOS.find((n) => n.codigo === code);
   return found ? found.label : String(code);
 }
 
@@ -32,8 +39,7 @@ async function buildExcelBuffer(evento, asistentes) {
     pageSetup: { paperSize: 5, orientation: 'landscape', fitToPage: true, fitToWidth: 1 },
   });
 
-  const isCap = tipo === FORMAT_TYPES.CAPACITACION;
-  const totalCols = isCap ? 13 : 12;
+  const totalCols = 13;
 
   // Encabezado institucional
   sheet.mergeCells(1, 1, 1, totalCols - 3);
@@ -80,36 +86,21 @@ async function buildExcelBuffer(evento, asistentes) {
     });
   });
 
-  const headers = isCap
-    ? [
-        { header: 'N°', width: 6 },
-        { header: 'Nombres y Apellidos', width: 30 },
-        { header: 'Identificación', width: 16 },
-        { header: 'Dependencia', width: 26 },
-        { header: 'Población (Cód.)', width: 22 },
-        { header: 'Rango Edad', width: 16 },
-        { header: 'Vinculación', width: 15 },
-        { header: 'Nivel Jerárquico', width: 18 },
-        { header: 'Teléfono', width: 15 },
-        { header: 'Correo Electrónico', width: 28 },
-        { header: 'Autoriza Ley 1581', width: 15 },
-        { header: 'Fecha/Hora Firma', width: 21 },
-        { header: 'Firma Manuscrita', width: 24 },
-      ]
-    : [
-        { header: 'N°', width: 6 },
-        { header: 'Nombres y Apellidos', width: 30 },
-        { header: 'Identificación', width: 16 },
-        { header: 'Dependencia', width: 26 },
-        { header: 'Población (Cód.)', width: 22 },
-        { header: 'Rango Edad', width: 16 },
-        { header: 'Vinculación', width: 15 },
-        { header: 'Teléfono', width: 15 },
-        { header: 'Correo Electrónico', width: 28 },
-        { header: 'Autoriza Ley 1581', width: 15 },
-        { header: 'Fecha/Hora Firma', width: 21 },
-        { header: 'Firma Manuscrita', width: 24 },
-      ];
+  const headers = [
+    { header: 'N°', width: 6 },
+    { header: 'Nombres y Apellidos', width: 30 },
+    { header: 'Identificación', width: 16 },
+    { header: 'Dependencia', width: 26 },
+    { header: 'Población (Cód.)', width: 22 },
+    { header: 'Rango Edad', width: 16 },
+    { header: 'Vinculación', width: 15 },
+    { header: 'Nivel Jerárquico', width: 18 },
+    { header: 'Teléfono', width: 15 },
+    { header: 'Correo Electrónico', width: 28 },
+    { header: 'Autoriza Ley 1581', width: 15 },
+    { header: 'Fecha/Hora Firma', width: 21 },
+    { header: 'Firma Manuscrita', width: 24 },
+  ];
 
   headers.forEach((h, i) => {
     sheet.getColumn(i + 1).width = h.width;
@@ -137,36 +128,21 @@ async function buildExcelBuffer(evento, asistentes) {
       ? new Date(a.audit.signedAt).toLocaleString('es-CO', { timeZone: 'America/Bogota' })
       : '';
 
-    const rowValues = isCap
-      ? [
-          idx + 1,
-          a.nombresApellidos,
-          a.identificacion,
-          a.dependenciaTexto,
-          getPoblacionLabel(a.poblacion),
-          getEdadLabel(a.rangoEdad),
-          a.vinculacion,
-          a.nivelJerarquico === 'NO_APLICA' ? 'No aplica' : a.nivelJerarquico,
-          a.telefono,
-          a.correo,
-          a.autorizoDatos ? 'SI' : 'NO',
-          signedDateStr,
-          '',
-        ]
-      : [
-          idx + 1,
-          a.nombresApellidos,
-          a.identificacion,
-          a.dependenciaTexto,
-          getPoblacionLabel(a.poblacion),
-          getEdadLabel(a.rangoEdad),
-          a.vinculacion,
-          a.telefono,
-          a.correo,
-          a.autorizoDatos ? 'SI' : 'NO',
-          signedDateStr,
-          '',
-        ];
+    const rowValues = [
+      idx + 1,
+      a.nombresApellidos,
+      a.identificacion,
+      a.dependenciaTexto,
+      getPoblacionLabel(a.poblacion),
+      getEdadLabel(a.rangoEdad),
+      a.vinculacion,
+      getNivelLabel(a.nivelJerarquico),
+      a.telefono,
+      a.correo,
+      a.autorizoDatos ? 'SI' : 'NO',
+      signedDateStr,
+      '',
+    ];
 
     const row = sheet.getRow(rowIdx);
     row.values = rowValues;

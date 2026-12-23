@@ -130,6 +130,31 @@ const eventoSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    // Estado del envío masivo de certificados al cerrar y publicar PDF firmado
+    certStatus: {
+      type: String,
+      default: 'NO_ENVIADO', // NO_ENVIADO | ENVIANDO | COMPLETADO | PARCIAL | ERROR
+    },
+    certSentCount: {
+      type: Number,
+      default: 0,
+    },
+    certFailedCount: {
+      type: Number,
+      default: 0,
+    },
+    certTotalCount: {
+      type: Number,
+      default: 0,
+    },
+    certLastSentAt: {
+      type: Date,
+      default: null,
+    },
+    certLastError: {
+      type: String,
+      default: '',
+    },
   },
   { timestamps: true }
 );

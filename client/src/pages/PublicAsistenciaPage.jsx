@@ -33,7 +33,7 @@ export default function PublicAsistenciaPage() {
     poblacion: '8', // 8. Otros por defecto pero editable
     rangoEdad: 'e', // e. 29-59 años por defecto pero editable
     vinculacion: 'CONTRATO',
-    nivelJerarquico: 'NO_APLICA',
+    nivelJerarquico: '',
     telefono: '',
     correo: '',
     autorizoDatos: true,
@@ -152,6 +152,13 @@ export default function PublicAsistenciaPage() {
       return;
     }
 
+    if (!form.nivelJerarquico) {
+      setSubmitErr(
+        'Por favor seleccione su Nivel Jerárquico / Rol (Directivo, Profesional, Técnico, Asistencial o Ponente).'
+      );
+      return;
+    }
+
     if (config?.requireOtp && otpStep !== 'verified') {
       setSubmitErr('Primero debe verificar su correo electrónico con el código OTP de 6 dígitos.');
       return;
@@ -176,8 +183,7 @@ export default function PublicAsistenciaPage() {
         poblacion: Number(form.poblacion),
         rangoEdad: form.rangoEdad,
         vinculacion: form.vinculacion,
-        nivelJerarquico:
-          evento.tipoFormato === 'CAPACITACION' ? form.nivelJerarquico : 'NO_APLICA',
+        nivelJerarquico: form.nivelJerarquico,
         telefono: form.telefono,
         correo: form.correo,
         autorizoDatos: Boolean(form.autorizoDatos),
@@ -503,7 +509,7 @@ export default function PublicAsistenciaPage() {
                 </div>
               </div>
 
-              {/* Vinculación y Nivel Jerárquico */}
+              {/* Vinculación y Nivel Jerárquico (Obligatorio para todos, incluyendo Ponente) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
@@ -516,19 +522,12 @@ export default function PublicAsistenciaPage() {
                         <button
                           key={v.codigo}
                           type="button"
-                          onClick={() => {
-                            const nextNivel =
-                              v.codigo === 'PLANTA' && form.nivelJerarquico === 'NO_APLICA'
-                                ? 'PROFESIONAL'
-                                : v.codigo !== 'PLANTA'
-                                  ? 'NO_APLICA'
-                                  : form.nivelJerarquico;
+                          onClick={() =>
                             setForm({
                               ...form,
                               vinculacion: v.codigo,
-                              nivelJerarquico: nextNivel,
-                            });
-                          }}
+                            })
+                          }
                           className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
                             selected
                               ? 'border-brand-600 bg-brand-50 text-brand-800'
@@ -542,28 +541,24 @@ export default function PublicAsistenciaPage() {
                   </div>
                 </div>
 
-                {isCap && (
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                      Nivel Jerárquico {form.vinculacion === 'PLANTA' ? '*' : '(Opcional)'}
-                    </label>
-                    <select
-                      value={form.nivelJerarquico}
-                      onChange={(e) => setForm({ ...form, nivelJerarquico: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
-                    >
-                      {(catalogos?.nivelesJerarquicos || [])
-                        .filter((n) =>
-                          form.vinculacion === 'PLANTA' ? n.codigo !== 'NO_APLICA' : true
-                        )
-                        .map((n) => (
-                          <option key={n.codigo} value={n.codigo}>
-                            {n.label}
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-                )}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Nivel Jerárquico *
+                  </label>
+                  <select
+                    required
+                    value={form.nivelJerarquico}
+                    onChange={(e) => setForm({ ...form, nivelJerarquico: e.target.value })}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600"
+                  >
+                    <option value="">Seleccione nivel jerárquico / rol...</option>
+                    {(catalogos?.nivelesJerarquicos || []).map((n) => (
+                      <option key={n.codigo} value={n.codigo}>
+                        {n.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
             </div>
 

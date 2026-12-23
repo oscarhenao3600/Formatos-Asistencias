@@ -14,6 +14,13 @@ const {
   buildUsersTemplateBuffer,
   parseAndNormalizeUsersExcel,
 } = require('../services/userExcelService');
+const {
+  buildSampleCertificateDocxBuffer,
+  resolveActiveCertificateTemplateBuffer,
+  saveUploadedCertificateTemplate,
+  inspectAndValidateCertificateDocx,
+  sendTestCertificateSmtpEmail,
+} = require('../services/certificateService');
 
 const router = express.Router();
 
@@ -454,6 +461,16 @@ router.get('/settings', async (req, res) => {
       } catch (_) {}
     }
 
+    let certTemplatePlaceholders = [];
+    if (settings.certTemplateBase64) {
+      try {
+        const info = inspectAndValidateCertificateDocx(
+          Buffer.from(settings.certTemplateBase64, 'base64')
+        );
+        certTemplatePlaceholders = info.placeholders || [];
+      } catch (_) {}
+    }
+
     return res.json({
       settings: {
         entidadNombre: settings.entidadNombre,
@@ -470,6 +487,23 @@ router.get('/settings', async (req, res) => {
         hasGoogleCredentials: Boolean(settings.googleServiceAccountJson),
         serviceAccountEmail,
         textoConsentimientoLegal: settings.textoConsentimientoLegal,
+        // Configuración exclusiva de Certificados
+        certEnabled: Boolean(settings.certEnabled),
+        certSmtpHost: settings.certSmtpHost || '',
+        certSmtpPort: settings.certSmtpPort || 587,
+        certSmtpSecure: Boolean(settings.certSmtpSecure),
+        certSmtpUser: settings.certSmtpUser || '',
+        hasCertSmtpPass: Boolean(settings.certSmtpPass),
+        certSmtpFrom:
+          settings.certSmtpFrom ||
+          'Certificados Alcaldía de Armenia <certificados@armenia.gov.co>',
+        certEmailSubject:
+          settings.certEmailSubject || 'Certificado de Asistencia - {{ACTIVIDAD}}',
+        certEmailBody: settings.certEmailBody || '',
+        hasCertTemplate: Boolean(settings.certTemplateBase64),
+        certTemplateOriginalName: settings.certTemplateOriginalName || '',
+        certTemplateUpdatedAt: settings.certTemplateUpdatedAt || null,
+        certTemplatePlaceholders,
       },
     });
   } catch (err) {
@@ -494,6 +528,15 @@ router.put('/settings', async (req, res) => {
       googleRootFolderId,
       googleServiceAccountJson,
       textoConsentimientoLegal,
+      certEnabled,
+      certSmtpHost,
+      certSmtpPort,
+      certSmtpSecure,
+      certSmtpUser,
+      certSmtpPass,
+      certSmtpFrom,
+      certEmailSubject,
+      certEmailBody,
     } = req.body || {};
 
     if (entidadNombre !== undefined) settings.entidadNombre = String(entidadNombre).trim();
@@ -539,6 +582,19 @@ router.put('/settings', async (req, res) => {
       settings.textoConsentimientoLegal = String(textoConsentimientoLegal).trim();
     }
 
+    // Guardar configuración exclusiva de Certificados
+    if (certEnabled !== undefined) settings.certEnabled = Boolean(certEnabled);
+    if (certSmtpHost !== undefined) settings.certSmtpHost = String(certSmtpHost).trim();
+    if (certSmtpPort !== undefined) settings.certSmtpPort = Number(certSmtpPort) || 587;
+    if (certSmtpSecure !== undefined) settings.certSmtpSecure = Boolean(certSmtpSecure);
+    if (certSmtpUser !== undefined) settings.certSmtpUser = String(certSmtpUser).trim();
+    if (certSmtpPass !== undefined && String(certSmtpPass).trim() !== '') {
+      settings.certSmtpPass = String(certSmtpPass);
+    }
+    if (certSmtpFrom !== undefined) settings.certSmtpFrom = String(certSmtpFrom).trim();
+    if (certEmailSubject !== undefined) settings.certEmailSubject = String(certEmailSubject).trim();
+    if (certEmailBody !== undefined) settings.certEmailBody = String(certEmailBody);
+
     await settings.save();
     return res.json({ message: 'Configuración guardada correctamente.' });
   } catch (err) {
@@ -579,6 +635,110 @@ router.post('/settings/test-smtp', async (req, res) => {
   } catch (err) {
     return res.status(400).json({
       message: `Fallo en conexión SMTP: ${err.message}`,
+    });
+  }
+});
+
+router.post('/settings/test-cert-smtp', async (req, res) => {
+  try {
+    const saved = await SystemSetting.getMain();
+    const {
+      certSmtpHost = saved.certSmtpHost,
+      certSmtpPort = saved.certSmtpPort,
+      certSmtpSecure = saved.certSmtpSecure,
+      certSmtpUser = saved.certSmtpUser,
+      certSmtpPass,
+      certSmtpFrom = saved.certSmtpFrom,
+      certEmailSubject = saved.certEmailSubject,
+      certEmailBody = saved.certEmailBody,
+      targetEmail,
+    } = req.body || {};
+
+    await sendTestCertificateSmtpEmail(
+      {
+        certSmtpHost,
+        certSmtpPort,
+        certSmtpSecure,
+        certSmtpUser,
+        certSmtpPass: certSmtpPass && String(certSmtpPass).trim() ? certSmtpPass : saved.certSmtpPass,
+        certSmtpFrom,
+        certEmailSubject,
+        certEmailBody,
+      },
+      targetEmail,
+      saved
+    );
+
+    return res.json({
+      message: targetEmail
+        ? `Certificado PDF de prueba generado y enviado con éxito a ${targetEmail}`
+        : 'Conexión SMTP de Certificados verificada con éxito.',
+    });
+  } catch (err) {
+    return res.status(400).json({
+      message: `Fallo en correo SMTP de Certificados: ${err.message}`,
+    });
+  }
+});
+
+router.get('/certificates/sample-template', async (req, res) => {
+  try {
+    const buffer = buildSampleCertificateDocxBuffer();
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="Plantilla_Base_Certificado_Alcaldia_Armenia.docx"'
+    );
+    return res.send(buffer);
+  } catch (err) {
+    console.error('Error generando plantilla base de certificado:', err);
+    return res.status(500).json({ message: 'Error generando plantilla Word de certificado.' });
+  }
+});
+
+router.get('/certificates/current-template', async (req, res) => {
+  try {
+    const settings = await SystemSetting.getMain();
+    const buffer = resolveActiveCertificateTemplateBuffer(settings);
+    const filename =
+      settings.certTemplateOriginalName || 'Plantilla_Certificado_Activa_Alcaldia_Armenia.docx';
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(buffer);
+  } catch (err) {
+    return res.status(500).json({ message: 'Error descargando plantilla actual de certificado.' });
+  }
+});
+
+router.post('/certificates/template', async (req, res) => {
+  try {
+    const { fileName, fileBase64 } = req.body || {};
+    if (!fileBase64 || typeof fileBase64 !== 'string') {
+      return res.status(400).json({ message: 'Seleccione un archivo Word (.docx) válido.' });
+    }
+
+    const { cleanBase64, placeholders } = saveUploadedCertificateTemplate(fileBase64);
+    const settings = await SystemSetting.getMain();
+    settings.certTemplateOriginalName = fileName ? String(fileName).trim() : 'Certificado.docx';
+    settings.certTemplateBase64 = cleanBase64;
+    settings.certTemplateUpdatedAt = new Date();
+    await settings.save();
+
+    return res.json({
+      message: `Plantilla "${settings.certTemplateOriginalName}" guardada y validada correctamente.`,
+      certTemplateOriginalName: settings.certTemplateOriginalName,
+      certTemplateUpdatedAt: settings.certTemplateUpdatedAt,
+      certTemplatePlaceholders: placeholders,
+    });
+  } catch (err) {
+    return res.status(400).json({
+      message: err.message || 'No se pudo procesar la plantilla Word (.docx) subida.',
     });
   }
 });

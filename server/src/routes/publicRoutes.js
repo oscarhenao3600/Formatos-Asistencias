@@ -312,27 +312,15 @@ router.post('/eventos/:slug/registrar', submitLimiter, async (req, res) => {
       otpVerificado = true;
     }
 
-    // Reglas de Nivel Jerárquico según tipoFormato y vinculación
-    let finalNivel = 'NO_APLICA';
-    if (evento.tipoFormato === FORMAT_TYPES.CAPACITACION) {
-      if (vinculacion === 'PLANTA') {
-        if (
-          !['DIRECTIVO', 'PROFESIONAL', 'TECNICO', 'ASISTENCIAL'].includes(nivelJerarquico)
-        ) {
-          return res.status(400).json({
-            message: 'Para funcionarios de Planta es obligatorio seleccionar el Nivel Jerárquico.',
-          });
-        }
-        finalNivel = nivelJerarquico;
-      } else {
-        // CONTRATO: permite cualquiera de los niveles o NO_APLICA
-        finalNivel = ['DIRECTIVO', 'PROFESIONAL', 'TECNICO', 'ASISTENCIAL'].includes(
-          nivelJerarquico
-        )
-          ? nivelJerarquico
-          : 'NO_APLICA';
-      }
+    // Nivel Jerárquico ahora es obligatorio para todos los participantes y ponentes
+    const validNiveles = ['DIRECTIVO', 'PROFESIONAL', 'TECNICO', 'ASISTENCIAL', 'PONENTE'];
+    if (!nivelJerarquico || !validNiveles.includes(String(nivelJerarquico).trim().toUpperCase())) {
+      return res.status(400).json({
+        message:
+          'Es obligatorio seleccionar el Nivel Jerárquico / Rol (Directivo, Profesional, Técnico, Asistencial o Ponente).',
+      });
     }
+    const finalNivel = String(nivelJerarquico).trim().toUpperCase();
 
     const signedAt = new Date();
     const clientIp = getClientIp(req);

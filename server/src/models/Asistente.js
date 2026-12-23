@@ -45,8 +45,8 @@ const asistenteSchema = new mongoose.Schema(
     },
     nivelJerarquico: {
       type: String,
-      enum: ['DIRECTIVO', 'PROFESIONAL', 'TECNICO', 'ASISTENCIAL', 'NO_APLICA'],
-      default: 'NO_APLICA',
+      enum: ['DIRECTIVO', 'PROFESIONAL', 'TECNICO', 'ASISTENCIAL', 'PONENTE', 'NO_APLICA'],
+      required: true,
     },
     telefono: {
       type: String,
@@ -102,6 +102,19 @@ const asistenteSchema = new mongoose.Schema(
       default: false,
     },
     googleSyncError: {
+      type: String,
+      default: '',
+    },
+    // Estado de envío de certificado PDF individual al correo del participante/ponente
+    certSent: {
+      type: Boolean,
+      default: false,
+    },
+    certSentAt: {
+      type: Date,
+      default: null,
+    },
+    certError: {
       type: String,
       default: '',
     },

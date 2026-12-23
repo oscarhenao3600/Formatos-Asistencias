@@ -19,6 +19,7 @@ const {
   provisionGoogleSheetForEvento,
   uploadSignedPdfToGoogleDrive,
 } = require('../services/googleDriveService');
+const { dispatchCertificatesForEvento } = require('../services/certificateService');
 
 const router = express.Router();
 
@@ -301,6 +302,7 @@ router.get('/:id', authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO), async (req, r
       effectiveOtpRequired:
         evento.requireOtpOverride !== null ? evento.requireOtpOverride : settings.requireEmailOtp,
       publicBaseUrl: settings.publicBaseUrl || '',
+      certEnabled: Boolean(settings.certEnabled),
     });
   } catch (err) {
     return res.status(500).json({ message: 'Error obteniendo detalles del evento.' });
@@ -367,7 +369,10 @@ router.post('/:id/cerrar', authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO), async
       return res.status(403).json({ message: 'Sin permiso para cerrar este evento.' });
     }
 
-    const asistentes = await Asistente.find({ evento: evento._id }).sort({ orden: 1 });
+    const [asistentes, settings] = await Promise.all([
+      Asistente.find({ evento: evento._id }).sort({ orden: 1 }),
+      SystemSetting.getMain(),
+    ]);
 
     const generated = await generateOfficialDocuments(evento, asistentes, evento.dependencia);
 
@@ -379,6 +384,26 @@ router.post('/:id/cerrar', authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO), async
     evento.signedPdfFilename = generated.pdfFilename;
     evento.pdfGeneratedAt = new Date();
     evento.pdfHashSha256 = generated.pdfHashSha256;
+
+    let certNotice = '';
+    if (settings.certEnabled && asistentes.length > 0) {
+      if (settings.certSmtpHost && settings.certSmtpUser && settings.certSmtpPass) {
+        evento.certStatus = 'ENVIANDO';
+        evento.certTotalCount = asistentes.length;
+        evento.certSentCount = 0;
+        evento.certFailedCount = 0;
+        evento.certLastError = '';
+        certNotice =
+          ' Se inició el envío automático de certificados PDF al correo de cada participante y ponente.';
+      } else {
+        evento.certStatus = 'ERROR';
+        evento.certLastError =
+          'El envío de certificados está activado pero falta completar las credenciales SMTP de Certificados en Configuración.';
+        certNotice =
+          ' Atención: falta configurar las credenciales SMTP de Certificados en el panel Admin.';
+      }
+    }
+
     await evento.save();
 
     // Subir PDF oficial firmado a Google Drive en la carpeta de la Dependencia (si está activo)
@@ -386,13 +411,26 @@ router.post('/:id/cerrar', authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO), async
       console.warn('No se pudo subir PDF firmado a Google Drive:', err.message);
     });
 
+    // Disparar generación de certificados Word -> PDF y envío por correo en segundo plano
+    if (
+      settings.certEnabled &&
+      asistentes.length > 0 &&
+      settings.certSmtpHost &&
+      settings.certSmtpUser &&
+      settings.certSmtpPass
+    ) {
+      dispatchCertificatesForEvento(evento._id, { onlyPending: false }).catch((certErr) => {
+        console.error('Error enviando certificados al cerrar evento:', certErr.message);
+      });
+    }
+
     const populated = await Evento.findById(evento._id)
       .populate('dependencia')
       .populate('createdBy', 'fullName username')
       .populate('closedBy', 'fullName username');
 
     return res.json({
-      message: 'Evento cerrado y PDF oficial firmado generado correctamente.',
+      message: `Evento cerrado y PDF oficial firmado generado correctamente.${certNotice}`,
       evento: populated,
     });
   } catch (err) {
@@ -400,6 +438,61 @@ router.post('/:id/cerrar', authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO), async
     return res.status(500).json({ message: `Error generando PDF firmado: ${err.message}` });
   }
 });
+
+// Enviar o reenviar certificados PDF de un evento cerrado (Admin o Funcionario creador)
+router.post(
+  '/:id/enviar-certificados',
+  authorizeRoles(ROLES.ADMIN, ROLES.FUNCIONARIO),
+  async (req, res) => {
+    try {
+      const evento = await Evento.findById(req.params.id);
+      if (!evento) {
+        return res.status(404).json({ message: 'Evento no encontrado.' });
+      }
+      if (!canManageEvento(req.user, evento)) {
+        return res.status(403).json({ message: 'Sin permiso sobre este evento.' });
+      }
+
+      const settings = await SystemSetting.getMain();
+      if (!settings.certSmtpHost || !settings.certSmtpUser || !settings.certSmtpPass) {
+        return res.status(400).json({
+          message:
+            'Primero configure la cuenta de correo SMTP exclusiva para Certificados en Configuración General.',
+        });
+      }
+
+      const { onlyPending = false } = req.body || {};
+      const count = await Asistente.countDocuments({ evento: evento._id });
+      if (count === 0) {
+        return res.status(400).json({
+          message: 'Esta actividad no tiene participantes registrados para enviar certificados.',
+        });
+      }
+
+      evento.certStatus = 'ENVIANDO';
+      evento.certLastError = '';
+      await evento.save();
+
+      dispatchCertificatesForEvento(evento._id, { onlyPending: Boolean(onlyPending) }).catch(
+        (err) => {
+          console.error('Error en envío manual de certificados:', err.message);
+        }
+      );
+
+      const populated = await Evento.findById(evento._id)
+        .populate('dependencia')
+        .populate('createdBy', 'fullName username')
+        .populate('closedBy', 'fullName username');
+
+      return res.json({
+        message: 'Se inició la generación y envío de certificados PDF por correo electrónico.',
+        evento: populated,
+      });
+    } catch (err) {
+      return res.status(500).json({ message: 'Error iniciando envío de certificados.' });
+    }
+  }
+);
 
 // Reabrir evento (Solo Admin)
 router.post('/:id/reabrir', authorizeRoles(ROLES.ADMIN), async (req, res) => {

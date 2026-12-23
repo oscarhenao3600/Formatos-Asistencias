@@ -63,6 +63,58 @@ const systemSettingSchema = new mongoose.Schema(
       type: String,
       default: DEFAULT_CONSENT_TEXT,
     },
+    // =====================================================================
+    // CONFIGURACIÓN DE ENVÍO AUTOMÁTICO DE CERTIFICADOS (SMTP INDEPENDIENTE + PLANTILLA DOCX)
+    // =====================================================================
+    certEnabled: {
+      type: Boolean,
+      default: false,
+    },
+    certSmtpHost: {
+      type: String,
+      default: '',
+    },
+    certSmtpPort: {
+      type: Number,
+      default: 587,
+    },
+    certSmtpSecure: {
+      type: Boolean,
+      default: false,
+    },
+    certSmtpUser: {
+      type: String,
+      default: '',
+    },
+    certSmtpPass: {
+      type: String,
+      default: '',
+    },
+    certSmtpFrom: {
+      type: String,
+      default: 'Certificados Alcaldía de Armenia <certificados@armenia.gov.co>',
+    },
+    certEmailSubject: {
+      type: String,
+      default: 'Certificado de Asistencia - {{ACTIVIDAD}}',
+    },
+    certEmailBody: {
+      type: String,
+      default:
+        'Cordial saludo, {{NOMBRE}}.\n\nAdjunto encontrará su certificado oficial en formato PDF correspondiente a la actividad "{{ACTIVIDAD}}", realizada el {{FECHA}} ({{NIVEL_JERARQUICO}}).\n\nAtentamente,\nAlcaldía de Armenia - #ConMásOportunidades',
+    },
+    certTemplateOriginalName: {
+      type: String,
+      default: '',
+    },
+    certTemplateBase64: {
+      type: String,
+      default: '',
+    },
+    certTemplateUpdatedAt: {
+      type: Date,
+      default: null,
+    },
   },
   { timestamps: true }
 );

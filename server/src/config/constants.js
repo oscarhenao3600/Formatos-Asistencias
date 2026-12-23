@@ -59,7 +59,7 @@ const NIVELES_JERARQUICOS = [
   { codigo: 'PROFESIONAL', label: 'Profesional' },
   { codigo: 'TECNICO', label: 'Técnico' },
   { codigo: 'ASISTENCIAL', label: 'Asistencial' },
-  { codigo: 'NO_APLICA', label: 'No aplica' },
+  { codigo: 'PONENTE', label: 'Ponente' },
 ];
 
 const DEFAULT_CONSENT_TEXT =

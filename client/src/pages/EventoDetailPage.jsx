@@ -17,12 +17,22 @@ import {
   MapPin,
   Building2,
   Trash2,
+  Award,
+  Send,
 } from 'lucide-react';
 import api, { buildDocumentUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import QrShareModal from '../components/QrShareModal';
 import PdfPreviewModal from '../components/PdfPreviewModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+
+const NIVEL_LABELS = {
+  DIRECTIVO: 'Directivo',
+  PROFESIONAL: 'Profesional',
+  TECNICO: 'Técnico',
+  ASISTENCIAL: 'Asistencial',
+  PONENTE: 'Ponente',
+};
 
 export default function EventoDetailPage() {
   const { id } = useParams();
@@ -32,6 +42,7 @@ export default function EventoDetailPage() {
   const [loading, setLoading] = useState(true);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [closing, setClosing] = useState(false);
+  const [sendingCerts, setSendingCerts] = useState(false);
   const [showQr, setShowQr] = useState(false);
   const [showPdf, setShowPdf] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
@@ -57,17 +68,25 @@ export default function EventoDetailPage() {
   }, [id]);
 
   useEffect(() => {
-    if (!autoRefresh || data?.evento?.estado !== 'ABIERTO') return;
-    const timer = setInterval(() => {
-      fetchDetail(true);
-    }, 7000);
+    const isOpenState = data?.evento?.estado === 'ABIERTO' && autoRefresh;
+    const isSendingCerts = data?.evento?.certStatus === 'ENVIANDO';
+    if (!isOpenState && !isSendingCerts) return;
+    const timer = setInterval(
+      () => {
+        fetchDetail(true);
+      },
+      isSendingCerts ? 3000 : 7000
+    );
     return () => clearInterval(timer);
-  }, [autoRefresh, data?.evento?.estado, id]);
+  }, [autoRefresh, data?.evento?.estado, data?.evento?.certStatus, id]);
 
   const handleCloseEvento = async () => {
+    const certNote = data?.certEnabled
+      ? ' Además, se generarán y enviarán automáticamente los certificados PDF por correo a cada participante y ponente.'
+      : '';
     if (
       !window.confirm(
-        '¿Desea cerrar esta lista de asistencia y generar el PDF oficial firmado? Una vez cerrado, quedará publicado para consulta y auditoría.'
+        `¿Desea cerrar esta lista de asistencia y generar el PDF oficial firmado? Una vez cerrado, quedará publicado para consulta y auditoría.${certNote}`
       )
     ) {
       return;
@@ -82,6 +101,20 @@ export default function EventoDetailPage() {
       alert(err.response?.data?.message || 'Error al cerrar y generar PDF.');
     } finally {
       setClosing(false);
+    }
+  };
+
+  const handleSendCertificates = async (onlyPending = false) => {
+    setSendingCerts(true);
+    setActionMsg('');
+    try {
+      const res = await api.post(`/eventos/${id}/enviar-certificados`, { onlyPending });
+      setActionMsg(res.data.message);
+      await fetchDetail(true);
+    } catch (err) {
+      alert(err.response?.data?.message || 'No se pudo iniciar el envío de certificados.');
+    } finally {
+      setSendingCerts(false);
     }
   };
 
@@ -297,6 +330,72 @@ export default function EventoDetailPage() {
             {actionMsg}
           </div>
         )}
+
+        {/* Estado y control de Certificados de Asistencia al cerrar evento */}
+        {!isOpen && asistentes.length > 0 && (
+          <div className="mt-4 p-4 rounded-2xl bg-[#f5f8f6] border border-brand-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-2.5 text-xs">
+              <Award className="w-5 h-5 text-brand-600 shrink-0 mt-0.5" />
+              <div>
+                <div className="font-extrabold text-slate-900">
+                  Certificados PDF por Correo Electrónico (Participantes y Ponentes)
+                </div>
+                {evento.certStatus === 'ENVIANDO' && (
+                  <div className="text-inst-teal-700 font-bold mt-0.5">
+                    Generando y enviando certificados: {evento.certSentCount || 0} de{' '}
+                    {evento.certTotalCount || asistentes.length}...
+                  </div>
+                )}
+                {evento.certStatus === 'COMPLETADO' && (
+                  <div className="text-brand-700 font-semibold mt-0.5">
+                    {evento.certSentCount} certificado(s) enviado(s) exitosamente
+                    {evento.certLastSentAt
+                      ? ` · ${new Date(evento.certLastSentAt).toLocaleString('es-CO')}`
+                      : ''}
+                  </div>
+                )}
+                {(evento.certStatus === 'PARCIAL' || evento.certStatus === 'ERROR') && (
+                  <div className="text-rose-700 font-semibold mt-0.5">
+                    {evento.certSentCount || 0} enviado(s), {evento.certFailedCount || 0} con fallo.{' '}
+                    {evento.certLastError}
+                  </div>
+                )}
+                {(!evento.certStatus || evento.certStatus === 'NO_ENVIADO') && (
+                  <div className="text-slate-600 mt-0.5">
+                    Aún no se han enviado certificados para esta actividad.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {evento.certStatus !== 'ENVIANDO' && (
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {(evento.certStatus === 'PARCIAL' || evento.certStatus === 'ERROR') && (
+                  <button
+                    type="button"
+                    disabled={sendingCerts}
+                    onClick={() => handleSendCertificates(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-inst-teal-600 text-white hover:bg-inst-teal-700 transition cursor-pointer disabled:opacity-60"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    Reintentar pendientes
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={sendingCerts}
+                  onClick={() => handleSendCertificates(false)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white border border-brand-300 text-brand-800 hover:bg-brand-50 transition cursor-pointer disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  {evento.certStatus === 'COMPLETADO'
+                    ? 'Reenviar todos'
+                    : 'Enviar Certificados Ahora'}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Tabla en Vivo de Asistentes y Firmas */}
@@ -337,7 +436,7 @@ export default function EventoDetailPage() {
                   <th className="py-3 px-4">#</th>
                   <th className="py-3 px-4">Asistente / Identificación</th>
                   <th className="py-3 px-4">Dependencia</th>
-                  <th className="py-3 px-4">Vinculación {isCap ? '/ Nivel' : ''}</th>
+                  <th className="py-3 px-4">Vinculación / Nivel</th>
                   <th className="py-3 px-4">Contacto</th>
                   <th className="py-3 px-4">Firma Electrónica</th>
                   <th className="py-3 px-4">Evidencia Auditoría</th>
@@ -363,13 +462,44 @@ export default function EventoDetailPage() {
                       <span className="inline-block font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md">
                         {a.vinculacion}
                       </span>
-                      {isCap && a.nivelJerarquico !== 'NO_APLICA' && (
-                        <div className="text-[11px] text-slate-500 mt-0.5">{a.nivelJerarquico}</div>
+                      {a.nivelJerarquico && a.nivelJerarquico !== 'NO_APLICA' && (
+                        <div className="mt-1">
+                          <span
+                            className={`inline-block text-[11px] font-bold px-2 py-0.5 rounded-md border ${
+                              a.nivelJerarquico === 'PONENTE'
+                                ? 'bg-inst-teal-50 text-inst-teal-800 border-inst-teal-200'
+                                : 'bg-brand-50/70 text-brand-800 border-brand-200/70'
+                            }`}
+                          >
+                            {NIVEL_LABELS[a.nivelJerarquico] || a.nivelJerarquico}
+                          </span>
+                        </div>
                       )}
                     </td>
                     <td className="py-3 px-4">
                       <div className="text-slate-800">{a.correo}</div>
                       <div className="text-slate-500">{a.telefono}</div>
+                      {a.certSent && (
+                        <span
+                          className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-brand-700 bg-brand-50 border border-brand-200 px-1.5 py-0.5 rounded"
+                          title={
+                            a.certSentAt
+                              ? `Certificado enviado el ${new Date(a.certSentAt).toLocaleString('es-CO')}`
+                              : 'Certificado enviado'
+                          }
+                        >
+                          <Award className="w-3 h-3" />
+                          Certificado enviado
+                        </span>
+                      )}
+                      {!a.certSent && a.certError && (
+                        <div
+                          className="mt-1 text-[10px] font-semibold text-rose-600 truncate max-w-[180px]"
+                          title={a.certError}
+                        >
+                          Error cert.: {a.certError}
+                        </div>
+                      )}
                     </td>
                     <td className="py-3 px-4">
                       <div className="w-32 h-12 rounded-lg border border-slate-200 signature-grid-bg flex items-center justify-center p-1 overflow-hidden">
